@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSEI KL02 Staff Forms</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CSEI KL02">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#352F87">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #352F87; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .k { width: 100%; max-width: 420px; padding: 28px 22px 32px; text-align: center; }
+  img.logo { width: 104px; height: 104px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  h1 { font-size: 22px; margin: 18px 0 4px; }
+  p.s { margin: 0 0 22px; opacity: .8; font-size: 14px; }
+  a.btn, button.btn { display: block; width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #fff; color: #352F87; font-size: 17px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  button.btn.alt { background: #E0262F; color: #fff; margin-top: 12px; }
+  .box { background: rgba(255,255,255,.1); border-radius: 12px; padding: 16px 18px; margin-top: 22px; text-align: left; font-size: 14px; line-height: 1.5; }
+  .box b.t { display: block; font-size: 15px; margin-bottom: 6px; }
+  .box ol { margin: 0; padding-left: 20px; }
+  .hide { display: none !important; }
+  .wait { opacity: .85; font-size: 15px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="k">
+  <img class="logo" src="icon-192.png" alt="CSEI">
+  <h1>CSEI KL02 Staff Forms</h1>
+  <p class="s">Leave, OT and Exit Pass</p>
+
+  <div id="buka" class="hide"><div class="wait">Opening the forms...</div></div>
+
+  <div id="pasang">
+    <a class="btn" id="go" href="#">Open the forms</a>
+    <button class="btn alt hide" id="install">Add the app to my phone</button>
+
+    <div class="box" id="android">
+      <b class="t">Add the app to your phone (Android)</b>
+      <ol>
+        <li>Open this page in <b>Chrome</b>.</li>
+        <li>Tap the <b>&#8942;</b> menu at the top right.</li>
+        <li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.</li>
+      </ol>
+    </div>
+    <div class="box" id="ios">
+      <b class="t">Add the app to your phone (iPhone)</b>
+      <ol>
+        <li>Open this page in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button (square with an arrow).</li>
+        <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      </ol>
+    </div>
+    <p class="s" style="margin-top:18px">Then open the CSEI KL02 icon on your home screen. No link or QR code needed.</p>
+  </div>
+</div>
+<script>
+  // The staff web app (Google Apps Script). Same link after every update, so this page never needs to change.
+  var FORMS = 'https://script.google.com/macros/s/AKfycbxdLpQTWpeeUUWrEdfUEY_zm2mv5i8yR3hKl6VA16JIEHha-7jpuCMoxVvb8fzpoNC87A/exec';
+  document.getElementById('go').href = FORMS;
+  var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || /[?&]app=1/.test(location.search);
+  if (app) { // opened from the home screen icon: go straight to the forms
+    document.getElementById('pasang').className = 'hide';
+    document.getElementById('buka').className = '';
+    location.replace(FORMS);
+  } else {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    document.getElementById(ios ? 'android' : 'ios').className = 'box hide';
+    var tunda = null, b = document.getElementById('install');
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); tunda = e; b.className = 'btn alt'; });
+    b.onclick = function () { if (tunda) { tunda.prompt(); tunda = null; b.className = 'btn alt hide'; } };
+  }
+</script>
+</body>
+</html>
