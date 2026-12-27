@@ -22,16 +22,23 @@
   .badge { width: 150px; height: 150px; margin: 0 auto; border-radius: 34px; background: rgba(255,255,255,.07);
     box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; }
   svg.logo { width: 112px; height: 112px; overflow: visible; }
-  svg.logo .red circle { transform-box: view-box; transform-origin: 161.13px 73.3px; animation: pulse 1.6s ease-in-out infinite; }
-  svg.logo .red circle:nth-child(2) { animation-delay: .15s; } svg.logo .red circle:nth-child(3) { animation-delay: .3s; } svg.logo .red circle:nth-child(4) { animation-delay: .45s; }
-  svg.logo .white circle { transform-box: view-box; transform-origin: 105.59px 73.3px; animation: grow .7s cubic-bezier(.2,.9,.3,1.3) both; }
-  svg.logo .white circle:nth-child(2) { animation-delay: .08s; } svg.logo .white circle:nth-child(3) { animation-delay: .16s; } svg.logo .white circle:nth-child(4) { animation-delay: .24s; }
-  svg.logo .txt { animation: fade .6s .35s both; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-  @keyframes grow { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  /* Splash (27 Dec 2026): the two rings fly in from left and right, join with a bounce, then the name comes up */
+  svg.logo .white { animation: inL .75s cubic-bezier(.2,.8,.25,1.25) both; }
+  svg.logo .red { animation: inR .75s cubic-bezier(.2,.8,.25,1.25) both; }
+  svg.logo .txt { animation: fade .5s .8s both; }
+  .badge { animation: thud .45s .62s ease-out both; }
+  .badge::after { content: ""; position: absolute; inset: 0; border-radius: 34px; border: 2px solid rgba(255,255,255,.6); opacity: 0; animation: ring .7s .66s ease-out; }
+  @keyframes inL { 0% { transform: translateX(-190px) rotate(-200deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+  @keyframes inR { 0% { transform: translateX(190px) rotate(200deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+  @keyframes thud { 0% { transform: scale(1); } 35% { transform: scale(1.08, .94); } 70% { transform: scale(.97, 1.03); } 100% { transform: scale(1); } }
+  @keyframes ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+  .k { transition: opacity .3s ease, transform .3s ease; }
+  body.go .k { opacity: 0; transform: scale(.96); }
+  .badge { position: relative; }
+  svg.logo .white, svg.logo .red { transform-box: view-box; transform-origin: 133px 73px; }
   @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  h1 { font-size: 26px; letter-spacing: .3px; margin: 24px 0 4px; animation: fade .6s .2s both; }
-  p.s { margin: 0; opacity: .75; font-size: 14px; letter-spacing: .4px; animation: fade .6s .3s both; }
+  h1 { font-size: 26px; letter-spacing: .3px; margin: 24px 0 4px; animation: fade .5s .9s both; }
+  p.s { margin: 0; opacity: .75; font-size: 14px; letter-spacing: .4px; animation: fade .5s 1s both; }
   .bar { width: 160px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.15); margin: 30px auto 12px; overflow: hidden; }
   .bar i { display: block; height: 100%; width: 40%; border-radius: 4px; background: linear-gradient(90deg, #E0262F, #ff6b72); animation: slide 1.1s ease-in-out infinite; }
   @keyframes slide { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
@@ -40,7 +47,7 @@
   a.btn, button.btn { display: block; width: 100%; padding: 16px; border: 0; border-radius: 14px; background: #fff; color: #352F87; font-size: 17px; font-weight: 700;
     text-decoration: none; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
   button.btn.alt { background: linear-gradient(90deg, #E0262F, #f2444c); color: #fff; margin-top: 12px; }
-  .acts { margin-top: 28px; animation: fade .6s .4s both; }
+  .acts { margin-top: 28px; animation: fade .5s 1.1s both; }
   .box { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 16px 18px; margin-top: 22px; text-align: left; font-size: 14px; line-height: 1.55; }
   .box b.t { display: block; font-size: 15px; margin-bottom: 6px; }
   .box ol { margin: 0; padding-left: 20px; }
@@ -54,7 +61,7 @@
   <h1>CSEI KL02</h1>
   <p class="s">Staff Forms &middot; Leave &middot; OT &middot; Exit Pass</p>
 
-  <div id="buka" class="hide"><div class="bar"><i></i></div><div class="wait">Opening the forms...</div></div>
+  <div id="buka" class="hide"><div class="wait" style="margin-top:26px;animation:fade .5s 1.1s both">Opening the forms...</div></div>
 
   <div id="pasang" class="acts">
     <a class="btn" id="go" href="#">Open the forms</a>
@@ -88,7 +95,8 @@
   if (app) { // opened from the home screen icon: go straight to the forms
     document.getElementById('pasang').className = 'hide';
     document.getElementById('buka').className = '';
-    setTimeout(function () { location.replace(FORMS); }, 2000); // show the splash for 2 seconds (Hadi asked), then open the forms
+    setTimeout(function () { document.body.className = 'go'; }, 1800); // rings join and the name shows, then a short fade
+    setTimeout(function () { location.replace(FORMS); }, 2100); // about 2 seconds of splash (Hadi asked), then open the forms
   } else {
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     document.getElementById(ios ? 'android' : 'ios').className = 'box hide';
